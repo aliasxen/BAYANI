@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BAYANING BATA</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f0f4f8; color: #333; }
+    header { background: #2c5f2e; color: white; padding: 16px 24px; }
+    header h1 { font-size: 1.4rem; }
+    header p { font-size: 0.85rem; opacity: 0.8; margin-top: 4px; }
+    .header-row { display: flex; align-items: center; }
+    .logout-btn { margin-left: auto; padding: 8px 16px; background: transparent; color: white; border: 1px solid white; border-radius: 8px; cursor: pointer; }
+    .logout-btn:hover { background: rgba(255,255,255,0.1); }
+    .login-box { max-width: 400px; margin: 80px auto; background: white; padding: 32px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+    .login-box h2 { margin-bottom: 20px; color: #2c5f2e; text-align: center; }
+    .login-box label { font-size: 0.9rem; color: #555; display: block; margin-bottom: 4px; }
+    .login-box input { width: 100%; padding: 10px 14px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; margin-bottom: 16px; }
+    .login-box input:focus { outline: none; border-color: #2c5f2e; }
+    .btn-login { width: 100%; padding: 12px; background: #2c5f2e; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+    .btn-login:hover { background: #3a7a3c; }
+    .error-msg { color: #dc3545; font-size: 0.9rem; margin-top: 8px; text-align: center; }
+    #dashboard { display: none; padding: 24px; }
+    .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+    .filter-btn { padding: 8px 18px; border: 2px solid #2c5f2e; background: white; color: #2c5f2e; border-radius: 20px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+    .filter-btn:hover { background: #f0f7f0; }
+    .filter-btn.active { background: #2c5f2e; color: white; }
+    .refresh-btn { margin-left: auto; padding: 8px 18px; border: 2px solid #666; background: white; color: #666; border-radius: 20px; cursor: pointer; font-size: 0.9rem; }
+    .refresh-btn:hover { background: #f5f5f5; }
+    #submissions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: opacity 0.3s; }
+    .card-img-wrap { width: 100%; height: 220px; background: #eee; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .card-img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+    .card-img-placeholder { color: #aaa; font-size: 0.9rem; }
+    .card-body { padding: 14px; }
+    .card-body h3 { font-size: 1rem; margin-bottom: 6px; }
+    .card-body p { font-size: 0.85rem; color: #666; margin-bottom: 3px; }
+    .badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; margin: 8px 0; text-transform: uppercase; }
+    .badge.pending  { background: #fff3cd; color: #856404; }
+    .badge.approved { background: #d1e7dd; color: #0f5132; }
+    .badge.rejected { background: #f8d7da; color: #842029; }
+    .card-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-approve { flex: 1; padding: 10px; background: #198754; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: bold; }
+    .btn-reject  { flex: 1; padding: 10px; background: #dc3545; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: bold; }
+    .btn-approve:hover { background: #157347; }
+    .btn-reject:hover  { background: #bb2d3b; }
+    .btn-approve:disabled, .btn-reject:disabled { opacity: 0.5; cursor: not-allowed; }
+    .empty   { text-align: center; padding: 60px; color: #999; grid-column: 1/-1; font-size: 1rem; }
+    .loading { text-align: center; padding: 60px; color: #666; grid-column: 1/-1; }
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; align-items: center; justify-content: center; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
+    .lightbox-close { position: absolute; top: 16px; right: 20px; color: white; font-size: 2rem; cursor: pointer; line-height: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div>
+      <h1>BAYANING BATA</h1>
+      <p>Verify student image submissions for each Filipino value</p>
+    </div>
+    <button class="logout-btn" id="logout-btn" style="display:none" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="login-box" id="login-box">
+  <h2>Teacher Login</h2>
+  <label>Username</label>
+  <input type="text" id="username-input" placeholder="Enter username" autocomplete="username"/>
+  <label>Password</label>
+  <input type="password" id="password-input" placeholder="Enter password" autocomplete="current-password"/>
+  <button class="btn-login" id="login-btn">Login</button>
+  <p class="error-msg" id="login-error"></p>
+</div>
+
+<div id="dashboard">
+  <div class="controls">
+    <button class="filter-btn active" id="filter-pending"  onclick="setFilter('pending', this)">⏳ Pending</button>
+    <button class="filter-btn"        id="filter-approved" onclick="setFilter('approved', this)">✅ Approved</button>
+    <button class="filter-btn"        id="filter-rejected" onclick="setFilter('rejected', this)">❌ Rejected</button>
+    <button class="filter-btn"        id="filter-all"      onclick="setFilter('all', this)">📋 All</button>
+    <button class="refresh-btn" onclick="loadSubmissions()">🔄 Refresh</button>
+  </div>
+  <div id="submissions-grid">
+    <div class="loading">Loading submissions...</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close">✕</span>
+  <img id="lightbox-img" src="" alt="Full image"/>
+</div>
+
+<!-- Load Supabase AFTER page content -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ================================================
+// CONFIGURATION — update these three values
+// ================================================
+const SUPABASE_URL         = 'https://rvkloftzbopfebbniobu.supabase.co'
+const SUPABASE_SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ2a2xvZnR6Ym9wZmViYm5pb2J1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MDk2NTA3NSwiZXhwIjoyMDg2NTQxMDc1fQ.D-84nyDKF-i6iFpDOX2Vcjqye8k7nioM3ffc2EwsrQs'  // eyJhbGci... (long key from Settings > API > service_role)
+const TEACHER_USERNAME     = 'teacher'
+const TEACHER_PASSWORD     = 'bbata'
+
+// ================================================
+
+let supabaseClient = null
+let currentFilter = 'pending'
+let autoRefreshInterval = null
+
+function getSupabase() {
+  if (!supabaseClient) {
+    if (typeof window.supabase === 'undefined') {
+      alert('Hindi ma-load ang Supabase library. Siguraduhing may internet connection ka at buksan ang file sa browser.')
+      return null
+    }
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY)
+  }
+  return supabaseClient
+}
+
+// ---- WIRE UP LOGIN BUTTON ----
+document.getElementById('login-btn').addEventListener('click', login)
+
+function login() {
+  const u = document.getElementById('username-input').value.trim()
+  const p = document.getElementById('password-input').value
+  document.getElementById('login-error').textContent = ''
+
+  if (u === '' || p === '') {
+    document.getElementById('login-error').textContent = 'Ilagay ang username at password.'
+    return
+  }
+
+  if (u === TEACHER_USERNAME && p === TEACHER_PASSWORD) {
+    document.getElementById('login-box').style.display = 'none'
+    document.getElementById('dashboard').style.display = 'block'
+    document.getElementById('logout-btn').style.display = 'block'
+    loadSubmissions()
+    autoRefreshInterval = setInterval(loadSubmissions, 30000)
+  } else {
+    document.getElementById('login-error').textContent = 'Mali ang username o password. Subukan ulit.'
+  }
+}
+
+function logout() {
+  clearInterval(autoRefreshInterval)
+  document.getElementById('login-box').style.display = 'block'
+  document.getElementById('dashboard').style.display = 'none'
+  document.getElementById('logout-btn').style.display = 'none'
+  document.getElementById('username-input').value = ''
+  document.getElementById('password-input').value = ''
+}
+
+function setFilter(filter, btn) {
+  currentFilter = filter
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  loadSubmissions()
+}
+
+async function loadSubmissions() {
+  const db = getSupabase()
+  if (!db) return
+
+  const grid = document.getElementById('submissions-grid')
+  grid.innerHTML = '<div class="loading">⏳ Loading...</div>'
+
+  try {
+    let query = db.from('image_submissions').select('*').order('submitted_at', { ascending: false })
+    if (currentFilter !== 'all') query = query.eq('status', currentFilter)
+
+    const { data, error } = await query
+
+    if (error) {
+      grid.innerHTML = `<div class="empty">❌ Error: ${error.message}</div>`
+      return
+    }
+
+    if (!data || data.length === 0) {
+      grid.innerHTML = `<div class="empty">Walang ${currentFilter === 'all' ? '' : currentFilter} submissions.</div>`
+      return
+    }
+
+    grid.innerHTML = data.map(sub => `
+      <div class="card" id="card_${sub.id}">
+        <div class="card-img-wrap">
+          <img class="card-img" src="${sub.image_url}"
+            alt="Submission by ${sub.username}"
+            onclick="openLightbox('${sub.image_url}')"
+            onerror="this.parentElement.innerHTML='<span class=\\'card-img-placeholder\\'>Hindi ma-load ang larawan</span>'"
+          />
+        </div>
+        <div class="card-body">
+          <h3>${sub.username}</h3>
+          <p><b>School:</b> ${sub.school}</p>
+          <p><b>Filipino Value:</b> ${sub.value_name}</p>
+          <p><b>Uploaded:</b> ${new Date(sub.submitted_at).toLocaleString('en-PH')}</p>
+          ${sub.verified_at ? `<p><b>Verified:</b> ${new Date(sub.verified_at).toLocaleString('en-PH')}</p>` : ''}
+          <span class="badge ${sub.status}">${sub.status}</span>
+          ${sub.status === 'pending' ? `
+          <div class="card-actions">
+            <button class="btn-approve" id="approve_${sub.id}" onclick="verify('${sub.id}', 'approved')">✓ Approve</button>
+            <button class="btn-reject"  id="reject_${sub.id}"  onclick="verify('${sub.id}', 'rejected')">✗ Reject</button>
+          </div>` : ''}
+        </div>
+      </div>
+    `).join('')
+
+  } catch (e) {
+    grid.innerHTML = `<div class="empty">❌ Unexpected error: ${e.message}</div>`
+  }
+}
+
+async function verify(id, status) {
+  const db = getSupabase()
+  if (!db) return
+
+  const approveBtn = document.getElementById('approve_' + id)
+  const rejectBtn  = document.getElementById('reject_' + id)
+  if (approveBtn) approveBtn.disabled = true
+  if (rejectBtn)  rejectBtn.disabled  = true
+
+  try {
+    const { error } = await db
+      .from('image_submissions')
+      .update({ status: status, verified_at: new Date().toISOString() })
+      .eq('id', id)
+
+    if (error) {
+      alert('Error: ' + error.message)
+      if (approveBtn) approveBtn.disabled = false
+      if (rejectBtn)  rejectBtn.disabled  = false
+      return
+    }
+
+    const card = document.getElementById('card_' + id)
+    if (card) { card.style.opacity = '0.4'; card.style.pointerEvents = 'none' }
+    setTimeout(loadSubmissions, 800)
+
+  } catch (e) {
+    alert('Unexpected error: ' + e.message)
+  }
+}
+
+function openLightbox(url) {
+  document.getElementById('lightbox-img').src = url
+  document.getElementById('lightbox').classList.add('open')
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open')
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const loginBox = document.getElementById('login-box')
+    if (loginBox.style.display !== 'none') login()
+  }
+  if (e.key === 'Escape') closeLightbox()
+})
+</script>
+</body>
+</html>
