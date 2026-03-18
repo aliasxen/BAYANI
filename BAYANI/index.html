@@ -46,12 +46,144 @@
     .btn-approve:hover { background: #157347; }
     .btn-reject:hover  { background: #bb2d3b; }
     .btn-approve:disabled, .btn-reject:disabled { opacity: 0.5; cursor: not-allowed; }
+    .rejection-reason-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fff5f5;
+      border-left: 3px solid #dc3545;
+      border-radius: 0 6px 6px 0;
+    }
+    .rejection-reason-box p {
+      font-size: 0.82rem;
+      color: #842029;
+      margin: 0;
+    }
+    .rejection-reason-box span {
+      font-weight: bold;
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      color: #dc3545;
+      letter-spacing: 0.04em;
+    }
     .empty   { text-align: center; padding: 60px; color: #999; grid-column: 1/-1; font-size: 1rem; }
     .loading { text-align: center; padding: 60px; color: #666; grid-column: 1/-1; }
     .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; align-items: center; justify-content: center; }
     .lightbox.open { display: flex; }
     .lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
     .lightbox-close { position: absolute; top: 16px; right: 20px; color: white; font-size: 2rem; cursor: pointer; line-height: 1; }
+
+    /* ── Rejection Modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: white;
+      border-radius: 14px;
+      padding: 28px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      animation: modal-pop 0.18s ease;
+    }
+    @keyframes modal-pop {
+      from { transform: scale(0.93); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+    .modal-box h3 {
+      font-size: 1.05rem;
+      color: #dc3545;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-box .modal-subtitle {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 16px;
+    }
+    .modal-box .quick-reasons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .quick-reasons button {
+      padding: 5px 12px;
+      border: 1.5px solid #ddd;
+      background: white;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #555;
+      transition: all 0.15s;
+    }
+    .quick-reasons button:hover,
+    .quick-reasons button.selected {
+      border-color: #dc3545;
+      background: #fff0f0;
+      color: #dc3545;
+    }
+    .modal-box textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 90px;
+      transition: border-color 0.2s;
+    }
+    .modal-box textarea:focus {
+      outline: none;
+      border-color: #dc3545;
+    }
+    .modal-char-count {
+      text-align: right;
+      font-size: 0.75rem;
+      color: #aaa;
+      margin-top: 4px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .modal-actions .btn-cancel {
+      flex: 1;
+      padding: 10px;
+      background: white;
+      color: #666;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .modal-actions .btn-cancel:hover { background: #f5f5f5; }
+    .modal-actions .btn-confirm-reject {
+      flex: 2;
+      padding: 10px;
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .modal-actions .btn-confirm-reject:hover { background: #bb2d3b; }
+    .modal-actions .btn-confirm-reject:disabled { opacity: 0.5; cursor: not-allowed; }
+    .modal-required { font-size: 0.78rem; color: #dc3545; margin-top: 6px; display: none; }
   </style>
 </head>
 <body>
@@ -94,22 +226,45 @@
   <img id="lightbox-img" src="" alt="Full image"/>
 </div>
 
-<!-- Load Supabase AFTER page content -->
+<!-- Rejection Feedback Modal -->
+<div class="modal-overlay" id="rejection-modal">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3>❌ Reject Submission</h3>
+    <p class="modal-subtitle">Please select or type a reason so the student knows how to improve.</p>
+
+    <div class="quick-reasons" id="quick-reasons">
+      <button onclick="selectQuickReason(this, 'Larawan ay hindi malinaw o malabo.')">Malabo ang larawan</button>
+      <button onclick="selectQuickReason(this, 'Hindi tugma sa halagang Filipino na itinakda.')">Hindi tugma sa halaga</button>
+      <button onclick="selectQuickReason(this, 'Ang larawan ay hindi orihinal o kinuha mula sa internet.')">Hindi orihinal</button>
+      <button onclick="selectQuickReason(this, 'Ang nilalaman ng larawan ay hindi angkop.')">Hindi angkop</button>
+      <button onclick="selectQuickReason(this, 'Walang makitang tao sa larawan.')">Walang tao sa larawan</button>
+    </div>
+
+    <textarea id="rejection-reason-input"
+      placeholder="Ipaliwanag kung bakit tinatanggihan ang larawang ito..."
+      maxlength="300"
+      oninput="updateCharCount()"></textarea>
+    <div class="modal-char-count"><span id="char-count">0</span>/300</div>
+    <div class="modal-required" id="reason-required">⚠️ Mangyaring magbigay ng dahilan bago i-reject.</div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeRejectModal()">Kanselahin</button>
+      <button class="btn-confirm-reject" id="confirm-reject-btn" onclick="confirmReject()">✗ Kumpirmahin ang Rejection</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// ================================================
-// CONFIGURATION — update these three values
-// ================================================
 const SUPABASE_URL         = 'https://rvkloftzbopfebbniobu.supabase.co'
-const SUPABASE_SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ2a2xvZnR6Ym9wZmViYm5pb2J1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MDk2NTA3NSwiZXhwIjoyMDg2NTQxMDc1fQ.D-84nyDKF-i6iFpDOX2Vcjqye8k7nioM3ffc2EwsrQs'  // eyJhbGci... (long key from Settings > API > service_role)
+const SUPABASE_SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ2a2xvZnR6Ym9wZmViYm5pb2J1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MDk2NTA3NSwiZXhwIjoyMDg2NTQxMDc1fQ.D-84nyDKF-i6iFpDOX2Vcjqye8k7nioM3ffc2EwsrQs'
 const TEACHER_USERNAME     = 'teacher'
 const TEACHER_PASSWORD     = 'bbata'
 
-// ================================================
-
-let supabaseClient = null
-let currentFilter = 'pending'
+let supabaseClient     = null
+let currentFilter      = 'pending'
 let autoRefreshInterval = null
+let pendingRejectId    = null   // holds the submission id awaiting rejection confirmation
 
 function getSupabase() {
   if (!supabaseClient) {
@@ -122,7 +277,7 @@ function getSupabase() {
   return supabaseClient
 }
 
-// ---- WIRE UP LOGIN BUTTON ----
+// ---- LOGIN ----
 document.getElementById('login-btn').addEventListener('click', login)
 
 function login() {
@@ -134,7 +289,6 @@ function login() {
     document.getElementById('login-error').textContent = 'Ilagay ang username at password.'
     return
   }
-
   if (u === TEACHER_USERNAME && p === TEACHER_PASSWORD) {
     document.getElementById('login-box').style.display = 'none'
     document.getElementById('dashboard').style.display = 'block'
@@ -162,6 +316,7 @@ function setFilter(filter, btn) {
   loadSubmissions()
 }
 
+// ---- LOAD SUBMISSIONS ----
 async function loadSubmissions() {
   const db = getSupabase()
   if (!db) return
@@ -185,36 +340,47 @@ async function loadSubmissions() {
       return
     }
 
-    grid.innerHTML = data.map(sub => `
-      <div class="card" id="card_${sub.id}">
-        <div class="card-img-wrap">
-          <img class="card-img" src="${sub.image_url}"
-            alt="Submission by ${sub.username}"
-            onclick="openLightbox('${sub.image_url}')"
-            onerror="this.parentElement.innerHTML='<span class=\\'card-img-placeholder\\'>Hindi ma-load ang larawan</span>'"
-          />
+    grid.innerHTML = data.map(sub => {
+      const rejectionBlock = (sub.status === 'rejected' && sub.rejection_reason)
+        ? `<div class="rejection-reason-box">
+            <span>📋 Dahilan ng Rejection</span>
+            <p>${escapeHtml(sub.rejection_reason)}</p>
+           </div>`
+        : ''
+
+      return `
+        <div class="card" id="card_${sub.id}">
+          <div class="card-img-wrap">
+            <img class="card-img" src="${sub.image_url}"
+              alt="Submission by ${sub.username}"
+              onclick="openLightbox('${sub.image_url}')"
+              onerror="this.parentElement.innerHTML='<span class=\\'card-img-placeholder\\'>Hindi ma-load ang larawan</span>'"
+            />
+          </div>
+          <div class="card-body">
+            <h3>${sub.username}</h3>
+            <p><b>School:</b> ${sub.school}</p>
+            <p><b>Filipino Value:</b> ${sub.value_name}</p>
+            <p><b>Uploaded:</b> ${new Date(sub.submitted_at).toLocaleString('en-PH')}</p>
+            ${sub.verified_at ? `<p><b>Verified:</b> ${new Date(sub.verified_at).toLocaleString('en-PH')}</p>` : ''}
+            <span class="badge ${sub.status}">${sub.status}</span>
+            ${rejectionBlock}
+            ${sub.status === 'pending' ? `
+            <div class="card-actions">
+              <button class="btn-approve" id="approve_${sub.id}" onclick="verify('${sub.id}', 'approved')">✓ Approve</button>
+              <button class="btn-reject"  id="reject_${sub.id}"  onclick="openRejectModal('${sub.id}')">✗ Reject</button>
+            </div>` : ''}
+          </div>
         </div>
-        <div class="card-body">
-          <h3>${sub.username}</h3>
-          <p><b>School:</b> ${sub.school}</p>
-          <p><b>Filipino Value:</b> ${sub.value_name}</p>
-          <p><b>Uploaded:</b> ${new Date(sub.submitted_at).toLocaleString('en-PH')}</p>
-          ${sub.verified_at ? `<p><b>Verified:</b> ${new Date(sub.verified_at).toLocaleString('en-PH')}</p>` : ''}
-          <span class="badge ${sub.status}">${sub.status}</span>
-          ${sub.status === 'pending' ? `
-          <div class="card-actions">
-            <button class="btn-approve" id="approve_${sub.id}" onclick="verify('${sub.id}', 'approved')">✓ Approve</button>
-            <button class="btn-reject"  id="reject_${sub.id}"  onclick="verify('${sub.id}', 'rejected')">✗ Reject</button>
-          </div>` : ''}
-        </div>
-      </div>
-    `).join('')
+      `
+    }).join('')
 
   } catch (e) {
     grid.innerHTML = `<div class="empty">❌ Unexpected error: ${e.message}</div>`
   }
 }
 
+// ---- APPROVE (no change) ----
 async function verify(id, status) {
   const db = getSupabase()
   if (!db) return
@@ -227,7 +393,7 @@ async function verify(id, status) {
   try {
     const { error } = await db
       .from('image_submissions')
-      .update({ status: status, verified_at: new Date().toISOString() })
+      .update({ status, verified_at: new Date().toISOString() })
       .eq('id', id)
 
     if (error) {
@@ -240,12 +406,87 @@ async function verify(id, status) {
     const card = document.getElementById('card_' + id)
     if (card) { card.style.opacity = '0.4'; card.style.pointerEvents = 'none' }
     setTimeout(loadSubmissions, 800)
-
   } catch (e) {
     alert('Unexpected error: ' + e.message)
   }
 }
 
+// ---- REJECTION MODAL ----
+function openRejectModal(id) {
+  pendingRejectId = id
+  document.getElementById('rejection-reason-input').value = ''
+  document.getElementById('char-count').textContent = '0'
+  document.getElementById('reason-required').style.display = 'none'
+  document.getElementById('confirm-reject-btn').disabled = false
+  // Clear quick reason selections
+  document.querySelectorAll('#quick-reasons button').forEach(b => b.classList.remove('selected'))
+  document.getElementById('rejection-modal').classList.add('open')
+  setTimeout(() => document.getElementById('rejection-reason-input').focus(), 120)
+}
+
+function closeRejectModal() {
+  document.getElementById('rejection-modal').classList.remove('open')
+  pendingRejectId = null
+}
+
+function selectQuickReason(btn, text) {
+  document.querySelectorAll('#quick-reasons button').forEach(b => b.classList.remove('selected'))
+  btn.classList.add('selected')
+  document.getElementById('rejection-reason-input').value = text
+  updateCharCount()
+  document.getElementById('reason-required').style.display = 'none'
+}
+
+function updateCharCount() {
+  const len = document.getElementById('rejection-reason-input').value.length
+  document.getElementById('char-count').textContent = len
+}
+
+async function confirmReject() {
+  const reason = document.getElementById('rejection-reason-input').value.trim()
+
+  if (!reason) {
+    document.getElementById('reason-required').style.display = 'block'
+    document.getElementById('rejection-reason-input').focus()
+    return
+  }
+
+  const id = pendingRejectId
+  if (!id) return
+
+  document.getElementById('confirm-reject-btn').disabled = true
+  document.getElementById('reason-required').style.display = 'none'
+
+  const db = getSupabase()
+  if (!db) { closeRejectModal(); return }
+
+  try {
+    const { error } = await db
+      .from('image_submissions')
+      .update({
+        status: 'rejected',
+        verified_at: new Date().toISOString(),
+        rejection_reason: reason
+      })
+      .eq('id', id)
+
+    if (error) {
+      alert('Error: ' + error.message)
+      document.getElementById('confirm-reject-btn').disabled = false
+      return
+    }
+
+    closeRejectModal()
+    const card = document.getElementById('card_' + id)
+    if (card) { card.style.opacity = '0.4'; card.style.pointerEvents = 'none' }
+    setTimeout(loadSubmissions, 800)
+  } catch (e) {
+    alert('Unexpected error: ' + e.message)
+    document.getElementById('confirm-reject-btn').disabled = false
+  }
+}
+
+// ---- LIGHTBOX ----
 function openLightbox(url) {
   document.getElementById('lightbox-img').src = url
   document.getElementById('lightbox').classList.add('open')
@@ -255,12 +496,26 @@ function closeLightbox() {
   document.getElementById('lightbox').classList.remove('open')
 }
 
+// ---- HELPERS ----
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+}
+
+// ---- KEYBOARD SHORTCUTS ----
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter') {
     const loginBox = document.getElementById('login-box')
     if (loginBox.style.display !== 'none') login()
   }
-  if (e.key === 'Escape') closeLightbox()
+  if (e.key === 'Escape') {
+    closeLightbox()
+    closeRejectModal()
+  }
+})
+
+// Close modal when clicking the overlay background
+document.getElementById('rejection-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeRejectModal()
 })
 </script>
 </body>
