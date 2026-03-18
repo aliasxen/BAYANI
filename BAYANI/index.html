@@ -13,6 +13,8 @@
     .header-row { display: flex; align-items: center; }
     .logout-btn { margin-left: auto; padding: 8px 16px; background: transparent; color: white; border: 1px solid white; border-radius: 8px; cursor: pointer; }
     .logout-btn:hover { background: rgba(255,255,255,0.1); }
+
+    /* ── Login ── */
     .login-box { max-width: 400px; margin: 80px auto; background: white; padding: 32px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
     .login-box h2 { margin-bottom: 20px; color: #2c5f2e; text-align: center; }
     .login-box label { font-size: 0.9rem; color: #555; display: block; margin-bottom: 4px; }
@@ -21,6 +23,8 @@
     .btn-login { width: 100%; padding: 12px; background: #2c5f2e; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
     .btn-login:hover { background: #3a7a3c; }
     .error-msg { color: #dc3545; font-size: 0.9rem; margin-top: 8px; text-align: center; }
+
+    /* ── Dashboard ── */
     #dashboard { display: none; padding: 24px; }
     .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
     .filter-btn { padding: 8px 18px; border: 2px solid #2c5f2e; background: white; color: #2c5f2e; border-radius: 20px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
@@ -28,6 +32,8 @@
     .filter-btn.active { background: #2c5f2e; color: white; }
     .refresh-btn { margin-left: auto; padding: 8px 18px; border: 2px solid #666; background: white; color: #666; border-radius: 20px; cursor: pointer; font-size: 0.9rem; }
     .refresh-btn:hover { background: #f5f5f5; }
+
+    /* ── Cards ── */
     #submissions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
     .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: opacity 0.3s; }
     .card-img-wrap { width: 100%; height: 220px; background: #eee; overflow: hidden; display: flex; align-items: center; justify-content: center; }
@@ -36,16 +42,40 @@
     .card-body { padding: 14px; }
     .card-body h3 { font-size: 1rem; margin-bottom: 6px; }
     .card-body p { font-size: 0.85rem; color: #666; margin-bottom: 3px; }
+
+    /* ── Student comment box ── */
+    .student-comment-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f0f7ff;
+      border-left: 3px solid #0d6efd;
+      border-radius: 0 6px 6px 0;
+    }
+    .student-comment-box span {
+      font-weight: bold;
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      color: #0d6efd;
+      letter-spacing: 0.04em;
+    }
+    .student-comment-box p {
+      font-size: 0.85rem;
+      color: #333;
+      margin: 0;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ── Badges ── */
     .badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; margin: 8px 0; text-transform: uppercase; }
     .badge.pending  { background: #fff3cd; color: #856404; }
     .badge.approved { background: #d1e7dd; color: #0f5132; }
     .badge.rejected { background: #f8d7da; color: #842029; }
-    .card-actions { display: flex; gap: 8px; margin-top: 12px; }
-    .btn-approve { flex: 1; padding: 10px; background: #198754; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: bold; }
-    .btn-reject  { flex: 1; padding: 10px; background: #dc3545; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: bold; }
-    .btn-approve:hover { background: #157347; }
-    .btn-reject:hover  { background: #bb2d3b; }
-    .btn-approve:disabled, .btn-reject:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── Rejection reason box ── */
     .rejection-reason-box {
       margin-top: 10px;
       padding: 10px 12px;
@@ -53,11 +83,7 @@
       border-left: 3px solid #dc3545;
       border-radius: 0 6px 6px 0;
     }
-    .rejection-reason-box p {
-      font-size: 0.82rem;
-      color: #842029;
-      margin: 0;
-    }
+    .rejection-reason-box p { font-size: 0.82rem; color: #842029; margin: 0; }
     .rejection-reason-box span {
       font-weight: bold;
       display: block;
@@ -67,120 +93,41 @@
       color: #dc3545;
       letter-spacing: 0.04em;
     }
+
+    /* ── Card actions ── */
+    .card-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-approve { flex: 1; padding: 10px; background: #198754; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: bold; }
+    .btn-reject  { flex: 1; padding: 10px; background: #dc3545; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: bold; }
+    .btn-approve:hover { background: #157347; }
+    .btn-reject:hover  { background: #bb2d3b; }
+    .btn-approve:disabled, .btn-reject:disabled { opacity: 0.5; cursor: not-allowed; }
+
     .empty   { text-align: center; padding: 60px; color: #999; grid-column: 1/-1; font-size: 1rem; }
     .loading { text-align: center; padding: 60px; color: #666; grid-column: 1/-1; }
+
+    /* ── Lightbox ── */
     .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; align-items: center; justify-content: center; }
     .lightbox.open { display: flex; }
     .lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
     .lightbox-close { position: absolute; top: 16px; right: 20px; color: white; font-size: 2rem; cursor: pointer; line-height: 1; }
 
     /* ── Rejection Modal ── */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      z-index: 2000;
-      align-items: center;
-      justify-content: center;
-    }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; }
     .modal-overlay.open { display: flex; }
-    .modal-box {
-      background: white;
-      border-radius: 14px;
-      padding: 28px;
-      width: 100%;
-      max-width: 440px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-      animation: modal-pop 0.18s ease;
-    }
-    @keyframes modal-pop {
-      from { transform: scale(0.93); opacity: 0; }
-      to   { transform: scale(1);    opacity: 1; }
-    }
-    .modal-box h3 {
-      font-size: 1.05rem;
-      color: #dc3545;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .modal-box .modal-subtitle {
-      font-size: 0.85rem;
-      color: #666;
-      margin-bottom: 16px;
-    }
-    .modal-box .quick-reasons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .quick-reasons button {
-      padding: 5px 12px;
-      border: 1.5px solid #ddd;
-      background: white;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      color: #555;
-      transition: all 0.15s;
-    }
-    .quick-reasons button:hover,
-    .quick-reasons button.selected {
-      border-color: #dc3545;
-      background: #fff0f0;
-      color: #dc3545;
-    }
-    .modal-box textarea {
-      width: 100%;
-      padding: 10px 14px;
-      border: 1.5px solid #ddd;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-family: inherit;
-      resize: vertical;
-      min-height: 90px;
-      transition: border-color 0.2s;
-    }
-    .modal-box textarea:focus {
-      outline: none;
-      border-color: #dc3545;
-    }
-    .modal-char-count {
-      text-align: right;
-      font-size: 0.75rem;
-      color: #aaa;
-      margin-top: 4px;
-    }
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 18px;
-    }
-    .modal-actions .btn-cancel {
-      flex: 1;
-      padding: 10px;
-      background: white;
-      color: #666;
-      border: 1.5px solid #ddd;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
+    .modal-box { background: white; border-radius: 14px; padding: 28px; width: 100%; max-width: 440px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); animation: modal-pop 0.18s ease; }
+    @keyframes modal-pop { from { transform: scale(0.93); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-box h3 { font-size: 1.05rem; color: #dc3545; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .modal-box .modal-subtitle { font-size: 0.85rem; color: #666; margin-bottom: 16px; }
+    .modal-box .quick-reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .quick-reasons button { padding: 5px 12px; border: 1.5px solid #ddd; background: white; border-radius: 20px; font-size: 0.8rem; cursor: pointer; color: #555; transition: all 0.15s; }
+    .quick-reasons button:hover, .quick-reasons button.selected { border-color: #dc3545; background: #fff0f0; color: #dc3545; }
+    .modal-box textarea { width: 100%; padding: 10px 14px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 0.9rem; font-family: inherit; resize: vertical; min-height: 90px; transition: border-color 0.2s; }
+    .modal-box textarea:focus { outline: none; border-color: #dc3545; }
+    .modal-char-count { text-align: right; font-size: 0.75rem; color: #aaa; margin-top: 4px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .modal-actions .btn-cancel { flex: 1; padding: 10px; background: white; color: #666; border: 1.5px solid #ddd; border-radius: 8px; font-size: 0.9rem; cursor: pointer; }
     .modal-actions .btn-cancel:hover { background: #f5f5f5; }
-    .modal-actions .btn-confirm-reject {
-      flex: 2;
-      padding: 10px;
-      background: #dc3545;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .modal-actions .btn-confirm-reject { flex: 2; padding: 10px; background: #dc3545; color: white; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: bold; cursor: pointer; }
     .modal-actions .btn-confirm-reject:hover { background: #bb2d3b; }
     .modal-actions .btn-confirm-reject:disabled { opacity: 0.5; cursor: not-allowed; }
     .modal-required { font-size: 0.78rem; color: #dc3545; margin-top: 6px; display: none; }
@@ -231,7 +178,6 @@
   <div class="modal-box" onclick="event.stopPropagation()">
     <h3>❌ Reject Submission</h3>
     <p class="modal-subtitle">Please select or type a reason so the student knows how to improve.</p>
-
     <div class="quick-reasons" id="quick-reasons">
       <button onclick="selectQuickReason(this, 'Larawan ay hindi malinaw o malabo.')">Malabo ang larawan</button>
       <button onclick="selectQuickReason(this, 'Hindi tugma sa halagang Filipino na itinakda.')">Hindi tugma sa halaga</button>
@@ -239,14 +185,12 @@
       <button onclick="selectQuickReason(this, 'Ang nilalaman ng larawan ay hindi angkop.')">Hindi angkop</button>
       <button onclick="selectQuickReason(this, 'Walang makitang tao sa larawan.')">Walang tao sa larawan</button>
     </div>
-
     <textarea id="rejection-reason-input"
       placeholder="Ipaliwanag kung bakit tinatanggihan ang larawang ito..."
       maxlength="300"
       oninput="updateCharCount()"></textarea>
     <div class="modal-char-count"><span id="char-count">0</span>/300</div>
     <div class="modal-required" id="reason-required">⚠️ Mangyaring magbigay ng dahilan bago i-reject.</div>
-
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeRejectModal()">Kanselahin</button>
       <button class="btn-confirm-reject" id="confirm-reject-btn" onclick="confirmReject()">✗ Kumpirmahin ang Rejection</button>
@@ -261,15 +205,15 @@ const SUPABASE_SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzd
 const TEACHER_USERNAME     = 'teacher'
 const TEACHER_PASSWORD     = 'bbata'
 
-let supabaseClient     = null
-let currentFilter      = 'pending'
+let supabaseClient      = null
+let currentFilter       = 'pending'
 let autoRefreshInterval = null
-let pendingRejectId    = null   // holds the submission id awaiting rejection confirmation
+let pendingRejectId     = null
 
 function getSupabase() {
   if (!supabaseClient) {
     if (typeof window.supabase === 'undefined') {
-      alert('Hindi ma-load ang Supabase library. Siguraduhing may internet connection ka at buksan ang file sa browser.')
+      alert('Hindi ma-load ang Supabase library.')
       return null
     }
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY)
@@ -277,22 +221,18 @@ function getSupabase() {
   return supabaseClient
 }
 
-// ---- LOGIN ----
+// ── Login ──────────────────────────────────────────────────────────────────────
 document.getElementById('login-btn').addEventListener('click', login)
 
 function login() {
   const u = document.getElementById('username-input').value.trim()
   const p = document.getElementById('password-input').value
   document.getElementById('login-error').textContent = ''
-
-  if (u === '' || p === '') {
-    document.getElementById('login-error').textContent = 'Ilagay ang username at password.'
-    return
-  }
+  if (!u || !p) { document.getElementById('login-error').textContent = 'Ilagay ang username at password.'; return }
   if (u === TEACHER_USERNAME && p === TEACHER_PASSWORD) {
-    document.getElementById('login-box').style.display = 'none'
-    document.getElementById('dashboard').style.display = 'block'
-    document.getElementById('logout-btn').style.display = 'block'
+    document.getElementById('login-box').style.display    = 'none'
+    document.getElementById('dashboard').style.display    = 'block'
+    document.getElementById('logout-btn').style.display   = 'block'
     loadSubmissions()
     autoRefreshInterval = setInterval(loadSubmissions, 30000)
   } else {
@@ -302,8 +242,8 @@ function login() {
 
 function logout() {
   clearInterval(autoRefreshInterval)
-  document.getElementById('login-box').style.display = 'block'
-  document.getElementById('dashboard').style.display = 'none'
+  document.getElementById('login-box').style.display  = 'block'
+  document.getElementById('dashboard').style.display  = 'none'
   document.getElementById('logout-btn').style.display = 'none'
   document.getElementById('username-input').value = ''
   document.getElementById('password-input').value = ''
@@ -316,35 +256,38 @@ function setFilter(filter, btn) {
   loadSubmissions()
 }
 
-// ---- LOAD SUBMISSIONS ----
+// ── Load submissions ───────────────────────────────────────────────────────────
 async function loadSubmissions() {
   const db = getSupabase()
   if (!db) return
-
   const grid = document.getElementById('submissions-grid')
   grid.innerHTML = '<div class="loading">⏳ Loading...</div>'
 
   try {
     let query = db.from('image_submissions').select('*').order('submitted_at', { ascending: false })
     if (currentFilter !== 'all') query = query.eq('status', currentFilter)
-
     const { data, error } = await query
 
-    if (error) {
-      grid.innerHTML = `<div class="empty">❌ Error: ${error.message}</div>`
-      return
-    }
-
+    if (error) { grid.innerHTML = `<div class="empty">❌ Error: ${error.message}</div>`; return }
     if (!data || data.length === 0) {
       grid.innerHTML = `<div class="empty">Walang ${currentFilter === 'all' ? '' : currentFilter} submissions.</div>`
       return
     }
 
     grid.innerHTML = data.map(sub => {
+      // ── Student comment block ──────────────────────────────────────────────
+      const commentBlock = (sub.student_comment && sub.student_comment.trim())
+        ? `<div class="student-comment-box">
+             <span>💬 Komento ng Estudyante</span>
+             <p>${escapeHtml(sub.student_comment.trim())}</p>
+           </div>`
+        : ''
+
+      // ── Rejection reason block ─────────────────────────────────────────────
       const rejectionBlock = (sub.status === 'rejected' && sub.rejection_reason)
         ? `<div class="rejection-reason-box">
-            <span>📋 Dahilan ng Rejection</span>
-            <p>${escapeHtml(sub.rejection_reason)}</p>
+             <span>📋 Dahilan ng Rejection</span>
+             <p>${escapeHtml(sub.rejection_reason)}</p>
            </div>`
         : ''
 
@@ -364,6 +307,7 @@ async function loadSubmissions() {
             <p><b>Uploaded:</b> ${new Date(sub.submitted_at).toLocaleString('en-PH')}</p>
             ${sub.verified_at ? `<p><b>Verified:</b> ${new Date(sub.verified_at).toLocaleString('en-PH')}</p>` : ''}
             <span class="badge ${sub.status}">${sub.status}</span>
+            ${commentBlock}
             ${rejectionBlock}
             ${sub.status === 'pending' ? `
             <div class="card-actions">
@@ -380,45 +324,36 @@ async function loadSubmissions() {
   }
 }
 
-// ---- APPROVE (no change) ----
+// ── Approve ────────────────────────────────────────────────────────────────────
 async function verify(id, status) {
-  const db = getSupabase()
-  if (!db) return
-
+  const db = getSupabase(); if (!db) return
   const approveBtn = document.getElementById('approve_' + id)
   const rejectBtn  = document.getElementById('reject_' + id)
   if (approveBtn) approveBtn.disabled = true
   if (rejectBtn)  rejectBtn.disabled  = true
 
   try {
-    const { error } = await db
-      .from('image_submissions')
-      .update({ status, verified_at: new Date().toISOString() })
-      .eq('id', id)
-
+    const { error } = await db.from('image_submissions')
+      .update({ status, verified_at: new Date().toISOString() }).eq('id', id)
     if (error) {
       alert('Error: ' + error.message)
       if (approveBtn) approveBtn.disabled = false
       if (rejectBtn)  rejectBtn.disabled  = false
       return
     }
-
     const card = document.getElementById('card_' + id)
     if (card) { card.style.opacity = '0.4'; card.style.pointerEvents = 'none' }
     setTimeout(loadSubmissions, 800)
-  } catch (e) {
-    alert('Unexpected error: ' + e.message)
-  }
+  } catch (e) { alert('Unexpected error: ' + e.message) }
 }
 
-// ---- REJECTION MODAL ----
+// ── Rejection Modal ────────────────────────────────────────────────────────────
 function openRejectModal(id) {
   pendingRejectId = id
   document.getElementById('rejection-reason-input').value = ''
   document.getElementById('char-count').textContent = '0'
   document.getElementById('reason-required').style.display = 'none'
   document.getElementById('confirm-reject-btn').disabled = false
-  // Clear quick reason selections
   document.querySelectorAll('#quick-reasons button').forEach(b => b.classList.remove('selected'))
   document.getElementById('rejection-modal').classList.add('open')
   setTimeout(() => document.getElementById('rejection-reason-input').focus(), 120)
@@ -438,44 +373,31 @@ function selectQuickReason(btn, text) {
 }
 
 function updateCharCount() {
-  const len = document.getElementById('rejection-reason-input').value.length
-  document.getElementById('char-count').textContent = len
+  document.getElementById('char-count').textContent =
+    document.getElementById('rejection-reason-input').value.length
 }
 
 async function confirmReject() {
   const reason = document.getElementById('rejection-reason-input').value.trim()
-
   if (!reason) {
     document.getElementById('reason-required').style.display = 'block'
     document.getElementById('rejection-reason-input').focus()
     return
   }
-
-  const id = pendingRejectId
-  if (!id) return
-
+  const id = pendingRejectId; if (!id) return
   document.getElementById('confirm-reject-btn').disabled = true
   document.getElementById('reason-required').style.display = 'none'
 
-  const db = getSupabase()
-  if (!db) { closeRejectModal(); return }
-
+  const db = getSupabase(); if (!db) { closeRejectModal(); return }
   try {
-    const { error } = await db
-      .from('image_submissions')
-      .update({
-        status: 'rejected',
-        verified_at: new Date().toISOString(),
-        rejection_reason: reason
-      })
+    const { error } = await db.from('image_submissions')
+      .update({ status: 'rejected', verified_at: new Date().toISOString(), rejection_reason: reason })
       .eq('id', id)
-
     if (error) {
       alert('Error: ' + error.message)
       document.getElementById('confirm-reject-btn').disabled = false
       return
     }
-
     closeRejectModal()
     const card = document.getElementById('card_' + id)
     if (card) { card.style.opacity = '0.4'; card.style.pointerEvents = 'none' }
@@ -486,34 +408,26 @@ async function confirmReject() {
   }
 }
 
-// ---- LIGHTBOX ----
+// ── Lightbox ───────────────────────────────────────────────────────────────────
 function openLightbox(url) {
   document.getElementById('lightbox-img').src = url
   document.getElementById('lightbox').classList.add('open')
 }
-
 function closeLightbox() {
   document.getElementById('lightbox').classList.remove('open')
 }
 
-// ---- HELPERS ----
+// ── Helpers ────────────────────────────────────────────────────────────────────
 function escapeHtml(str) {
   return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
 }
 
-// ---- KEYBOARD SHORTCUTS ----
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter') {
-    const loginBox = document.getElementById('login-box')
-    if (loginBox.style.display !== 'none') login()
+    if (document.getElementById('login-box').style.display !== 'none') login()
   }
-  if (e.key === 'Escape') {
-    closeLightbox()
-    closeRejectModal()
-  }
+  if (e.key === 'Escape') { closeLightbox(); closeRejectModal() }
 })
-
-// Close modal when clicking the overlay background
 document.getElementById('rejection-modal').addEventListener('click', function(e) {
   if (e.target === this) closeRejectModal()
 })
